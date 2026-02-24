@@ -1,23 +1,81 @@
-# docker-gs-ping
+# Golang Dockerized App with CockroachDB
 
-A simple Go server/microservice example for [Docker's Go Language Guide](https://docs.docker.com/language/golang/).
+This repository contains a containerized Go application using the Echo framework, connected to a CockroachDB instance. The setup is fully automated using Docker Compose.
 
-Notable features:
+## 🚀 Quick Start for New Users
 
-* Includes a [multi-stage `Dockerfile`](https://github.com/olliefr/docker-gs-ping/blob/main/Dockerfile.multistage).
-* Has a CI pipeline using GitHub Actions to run tests.
-* Has a CD pipeline using GitHub Actions to publish to Docker Hub.
+Follow these steps to pull the latest image from Docker Hub and run the application on your local machine.
 
-## Want _moar_?!
+### 1. Prerequisites
+* **Docker Desktop**: Ensure Docker is installed and running on your system.
+* **Terminal**: Access to PowerShell (Windows) or Terminal (Mac/Linux).
 
-There is a more advanced example in [olliefr/docker-gs-ping-roach](https://github.com/olliefr/docker-gs-ping-roach) using [CockroachDB](https://github.com/cockroachdb/cockroach).
+### 2. Setup Environment Files
+Create a new folder on your computer and add the following two files inside it:
+#### **File 1: .env**
+Create a file named `.env` and paste these values:
+```text
+PGUSER=root
+PGPASSWORD=
+PGDATABASE=defaultdb
+```
 
-## Contributing
+#### **File 2: compose.yaml**
+Create a file named `compose.yaml` and paste these values:
+```text
+version: "3.8"
 
-This was written for an _introduction_ section of the Docker tutorial and as such it favours brevity and pedagogical clarity over robustness. 
+services:
+  rest-server:
+    depends_on:
+      - roach
+    image: anushasreedharala824/golang-dev-asr:latest
+    container_name: rest-server
+    networks:
+      - mynet
+    ports:
+      - 8888:8080
+    environment:
+      - PGUSER=${PGUSER}
+      - PGPASSWORD=${PGPASSWORD}
+      - PGHOST=roach
+      - PGPORT=26257
+      - PGDATABASE=${PGDATABASE}
+    deploy:
+      restart_policy:
+        condition: on-failure
 
-Thus, feedback is welcome, but please no nits or pedantry. Ain't nobody got time for that 🙃
+  roach:
+    image: cockroachdb/cockroach:latest-v25.4
+    container_name: roach
+    hostname: db
+    networks:
+      - mynet
+    ports:
+      - 26257:26257
+      - 8080:8080
+    volumes:
+      - roach_data:/cockroach/cockroach-data
+    command: start-single-node --insecure
 
-## License
+volumes:
+  roach_data:
 
-[Apache-2.0 License](LICENSE)
+networks:
+  mynet:
+    driver: bridge
+```
+### 3. Pull the image
+docker pull anushasreedharala824/golang-dev-asr:latest
+
+### 4. In your terminal, navigate to your folder and start the services:
+docker compose up -d
+
+### 5. Verify the Services
+
+Health Check: http://localhost:8080/health
+
+DB Admin Console: http://localhost:8080/
+
+
+
