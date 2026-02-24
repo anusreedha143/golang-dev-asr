@@ -33,15 +33,12 @@ func main() {
 
 	e.GET("/", func(c echo.Context) error {
 		return rootHandler(db, c)
-		// return c.HTML(http.StatusOK, "Hello, Docker! <3")
 	})
 
 	e.GET("/health", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, struct{ Status string }{Status: "OK"})
-	})
-
-	e.GET("/ping", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, struct{ Status string }{Status: "OK"})
+		return c.JSON(http.StatusOK, struct {
+			Status string `json:"status"`
+		}{Status: "OK"})
 	})
 
 	e.POST("/send", func(c echo.Context) error {
